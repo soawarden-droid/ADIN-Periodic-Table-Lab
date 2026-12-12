@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN Periodic Table Lab — all 118 elements, molar mass calculator, quiz</title>
+<meta name="description" content="Explore all 118 chemical elements, search and filter the periodic table, calculate molar mass and percent composition for any formula, and test yourself with a quiz. Free, offline, no account.">
+<style>
+:root{--bg:#0b0e14;--card:#141a26;--card2:#1a2233;--text:#f2f5fa;--muted:#a9b4c6;--line:#27324a;--accent:#35d0a5;--accent2:#5aa9ff;--warn:#ffcf6b;--bad:#ff7a7a;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#173a5e 0,transparent 60%),radial-gradient(700px 400px at 0 0,#0f3a30 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 56px}
+header{padding:26px 0 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{font-weight:800;letter-spacing:.14em}.logo span{color:var(--accent)}
+nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:15px}nav a:hover{color:var(--text)}
+.hero{text-align:center;padding:26px 0 8px}
+.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.12;margin:0 0 10px}
+.hero p{color:var(--muted);max-width:720px;margin:0 auto;font-size:clamp(15px,2.2vw,18px)}
+.badges{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{border:1px solid var(--line);background:rgba(20,26,38,.8);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13px}
+h2{font-size:clamp(22px,3.6vw,30px);margin:42px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:820px}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=search],input[type=text]{background:#0d1220;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;outline:none}
+input:focus{border-color:var(--accent2)}
+#search{flex:1;min-width:220px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#0d1220;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer}
+.chip:hover{color:var(--text)}
+.chip.on{color:#04241a;background:var(--accent);border-color:var(--accent);font-weight:700}
+.count{color:var(--muted);font-size:14px}
+.table-scroll{overflow-x:auto;padding-bottom:6px}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(52px,1fr));gap:4px;min-width:980px}
+.el{border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:4px 5px 5px;cursor:pointer;text-align:left;color:#0b0e14;font:inherit;min-height:60px;transition:transform .08s,opacity .15s,outline-color .15s}
+.el:hover{transform:translateY(-2px)}
+.el .z{display:block;font-size:10.5px;font-weight:700;opacity:.75}
+.el .sym{display:block;font-size:19px;font-weight:800;line-height:1.1}
+.el .nm{display:block;font-size:9.5px;line-height:1.15;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el.dim{opacity:.13}
+.el.sel{outline:3px solid #fff;outline-offset:1px}
+.placeholder{display:grid;place-items:center;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:11px;min-height:60px;text-align:center;padding:2px}
+.cat-alkali{background:#ff9d8a}.cat-alkaline{background:#ffc98a}.cat-transition{background:#ffe28a}
+.cat-post{background:#b8e6a3}.cat-metalloid{background:#8ad6c2}.cat-nonmetal{background:#8ac6ff}
+.cat-halogen{background:#c2a3ff}.cat-noble{background:#f0a3d8}.cat-lanthanide{background:#ffb3c8}
+.cat-actinide{background:#ff8ab0}.cat-unknown{background:#c9d1de}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13.5px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.big-sym{font-size:64px;font-weight:800;line-height:1}
+.detail-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.detail-head h3{margin:0;font-size:28px}
+.detail-head .cat{color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.kv div{background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kv b{display:block;font-size:19px}
+.kv span{color:var(--muted);font-size:12.5px}
+.plain{color:var(--muted);margin:14px 0 0}
+.plain strong{color:var(--text)}
+.calc-row{display:flex;gap:10px;flex-wrap:wrap}
+#formula{flex:1;min-width:200px;font-size:20px;letter-spacing:.02em}
+.btn{background:var(--accent);color:#04241a;border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:16px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.examples{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px}
+.result{margin-top:16px}
+.result .total{font-size:clamp(26px,4vw,38px);font-weight:800}
+.result .total small{font-size:15px;color:var(--muted);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.bar{height:8px;background:#0d1220;border-radius:99px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.err{color:var(--bad);margin-top:12px;font-weight:600}
+.hint{color:var(--muted);font-size:14px;margin-top:10px}
+.quiz-q{font-size:clamp(20px,3.4vw,27px);font-weight:700;margin:6px 0 14px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.quiz-opts{grid-template-columns:1fr}}
+.opt{background:#0d1220;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px;font-size:17px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--accent2)}
+.opt.right{border-color:var(--accent);background:rgba(53,208,165,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,122,122,.12)}
+.score{color:var(--muted);font-size:15px}
+.score b{color:var(--text)}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.guide .panel h3{margin:0 0 6px;font-size:18px}
+.guide p{color:var(--muted);margin:0}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px;text-align:center}
+footer a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">ADIN <span>PERIODIC TABLE LAB</span></div>
+  <nav><a href="#table">Table</a><a href="#calculator">Molar mass</a><a href="#quiz">Quiz</a><a href="#guide">How to read it</a></nav>
+</header>
+
+<section class="hero">
+  <h1>All 118 elements.<br>One simple lab.</h1>
+  <p>Search any element, tap it to see what it is in plain words, calculate the molar mass of any formula — even tricky ones like Ca(OH)₂ — then test yourself with a quiz.</p>
+  <div class="badges">
+    <span class="badge">118 elements</span><span class="badge">Works offline</span>
+    <span class="badge">No account</span><span class="badge">Free</span>
+  </div>
+</section>
+
+<h2 id="table">The periodic table</h2>
+<p class="sub">Type a name, symbol, or number — or pick a family. Tap any element to see its story below the table.</p>
+<div class="panel">
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search: iron, Fe, 26…" aria-label="Search elements">
+    <span class="count" id="count"></span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="table-scroll" style="margin-top:14px"><div class="ptable" id="ptable"></div></div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<div class="cols">
+  <section class="panel" id="detail" aria-live="polite"></section>
+
+  <section class="panel" id="calculator">
+    <h3 style="margin:0 0 4px;font-size:22px">Molar mass calculator</h3>
+    <p class="plain" style="margin:0 0 14px">Type a chemical formula. Brackets and water-of-crystallisation (·) work too.</p>
+    <div class="calc-row">
+      <input type="text" id="formula" value="H2SO4" aria-label="Chemical formula" autocomplete="off" spellcheck="false">
+      <button class="btn" id="calc">Calculate</button>
+    </div>
+    <div class="examples">Try:
+      <button class="chip ex" data-f="H2O">H₂O water</button>
+      <button class="chip ex" data-f="Ca(OH)2">Ca(OH)₂</button>
+      <button class="chip ex" data-f="C6H12O6">C₆H₁₂O₆ glucose</button>
+      <button class="chip ex" data-f="CuSO4·5H2O">CuSO₄·5H₂O</button>
+      <button class="chip ex" data-f="NaCl">NaCl salt</button>
+    </div>
+    <div class="result" id="calc-result" aria-live="polite"></div>
+    <p class="hint">Molar mass tells you how many grams one mole of a substance weighs. One mole is just a counting unit — like a dozen, but 6.022 × 10²³ things.</p>
+  </section>
+</div>
+
+<h2 id="quiz">Quiz — test yourself</h2>
+<p class="sub">Four choices, one right answer. Your score and streak stay on this page only.</p>
+<div class="panel">
+  <div class="controls">
+    <div class="chips" id="quiz-modes">
+      <button class="chip on" data-mode="symbol-name">Symbol → name</button>
+      <button class="chip" data-mode="name-symbol">Name → symbol</button>
+      <button class="chip" data-mode="number-symbol">Number → symbol</button>
+    </div>
+    <span class="score" id="score"></span>
+  </div>
+  <div class="quiz-q" id="quiz-q"></div>
+  <div class="quiz-opts" id="quiz-opts"></div>
+  <p class="plain" id="quiz-feedback"></p>
+  <button class="btn ghost" id="quiz-next" style="display:none">Next question →</button>
+</div>
+
+<h2 id="guide">How to read the table — in simple words</h2>
+<p class="sub">Three ideas explain almost everything on this page.</p>
+<div class="guide">
+  <div class="panel"><h3>1. The number is the identity</h3><p>The small number is the atomic number: how many protons the atom has. Change the protons and you change the element. Iron is always 26 — everywhere in the universe.</p></div>
+  <div class="panel"><h3>2. Columns are families</h3><p>Elements in the same column (group) behave in similar ways. That is why sodium and potassium — both in column 1 — both fizz violently in water.</p></div>
+  <div class="panel"><h3>3. Mass is the average weight</h3><p>The atomic mass is the average weight of the element's atoms, counting its natural isotopes (same element, different neutron counts). The calculator adds these up for a whole formula.</p></div>
+</div>
+
+<footer>
+  <p><strong>ADIN Periodic Table Lab</strong> — built by ADIN · <a href="https://adin-company.netlify.app">adin-company.netlify.app</a></p>
+  <p>Educational tool. Atomic masses are standard atomic weights, rounded; superheavy elements (113–118) use their most stable known isotope mass. Not for laboratory safety decisions.</p>
+</footer>
+</div>
+
+<script id="lab-core">
+"use strict";
+/* ADIN Periodic Table Lab — pure logic core.
+   Everything testable lives here; the UI script below only renders it.
+   Data columns: number symbol name atomic-mass category group period
+   (group 0 = f-block, shown in the two rows under the main table). */
+const CATEGORIES = {
+  alkali:    { label: "Alkali metals",       plain: "Very reactive soft metals. They fizz — sometimes explode — in water." },
+  alkaline:  { label: "Alkaline earth metals", plain: "Reactive metals, calmer than the alkali family. Calcium in your bones is one." },
+  transition:{ label: "Transition metals",   plain: "Strong, useful metals — iron, copper, gold, silver. Most tools and wires come from here." },
+  post:      { label: "Post-transition metals", plain: "Softer metals with lower melting points, like aluminium, tin and lead." },
+  metalloid: { label: "Metalloids",          plain: "Half metal, half non-metal. Silicon, the heart of computer chips, is one." },
+  nonmetal:  { label: "Non-metals",          plain: "The building blocks of living things and air: hydrogen, carbon, nitrogen, oxygen." },
+  halogen:   { label: "Halogens",            plain: "Reactive non-metals that love to grab electrons. Chlorine cleans pools; iodine is in salt." },
+  noble:     { label: "Noble gases",         plain: "Calm gases that almost never react. Neon lights and helium balloons live here." },
+  lanthanide:{ label: "Lanthanides",         plain: "Rare-earth metals used in magnets, screens and lasers." },
+  actinide:  { label: "Actinides",           plain: "Heavy, mostly radioactive elements. Uranium and plutonium are here." },
+  unknown:   { label: "Unknown / predicted", plain: "Made in a lab, atom by atom. They exist for a blink before decaying." }
+};
+const RAW = `
+1 H Hydrogen 1.008 nonmetal 1 1
+2 He Helium 4.003 noble 18 1
+3 Li Lithium 6.94 alkali 1 2
+4 Be Beryllium 9.012 alkaline 2 2
+5 B Boron 10.81 metalloid 13 2
+6 C Carbon 12.011 nonmetal 14 2
+7 N Nitrogen 14.007 nonmetal 15 2
+8 O Oxygen 15.999 nonmetal 16 2
+9 F Fluorine 18.998 halogen 17 2
+10 Ne Neon 20.180 noble 18 2
+11 Na Sodium 22.990 alkali 1 3
+12 Mg Magnesium 24.305 alkaline 2 3
+13 Al Aluminium 26.982 post 13 3
+14 Si Silicon 28.085 metalloid 14 3
+15 P Phosphorus 30.974 nonmetal 15 3
+16 S Sulfur 32.06 nonmetal 16 3
+17 Cl Chlorine 35.45 halogen 17 3
+18 Ar Argon 39.948 noble 18 3
+19 K Potassium 39.098 alkali 1 4
+20 Ca Calcium 40.078 alkaline 2 4
+21 Sc Scandium 44.956 transition 3 4
+22 Ti Titanium 47.867 transition 4 4
+23 V Vanadium 50.942 transition 5 4
+24 Cr Chromium 51.996 transition 6 4
+25 Mn Manganese 54.938 transition 7 4
+26 Fe Iron 55.845 transition 8 4
+27 Co Cobalt 58.933 transition 9 4
+28 Ni Nickel 58.693 transition 10 4
+29 Cu Copper 63.546 transition 11 4
+30 Zn Zinc 65.38 transition 12 4
+31 Ga Gallium 69.723 post 13 4
+32 Ge Germanium 72.630 metalloid 14 4
+33 As Arsenic 74.922 metalloid 15 4
+34 Se Selenium 78.971 nonmetal 16 4
+35 Br Bromine 79.904 halogen 17 4
+36 Kr Krypton 83.798 noble 18 4
+37 Rb Rubidium 85.468 alkali 1 5
+38 Sr Strontium 87.62 alkaline 2 5
+39 Y Yttrium 88.906 transition 3 5
+40 Zr Zirconium 91.224 transition 4 5
+41 Nb Niobium 92.906 transition 5 5
+42 Mo Molybdenum 95.95 transition 6 5
+43 Tc Technetium 98 transition 7 5
+44 Ru Ruthenium 101.07 transition 8 5
+45 Rh Rhodium 102.91 transition 9 5
+46 Pd Palladium 106.42 transition 10 5
+47 Ag Silver 107.87 transition 11 5
+48 Cd Cadmium 112.41 transition 12 5
+49 In Indium 114.818 post 13 5
+50 Sn Tin 118.71 post 14 5
+51 Sb Antimony 121.76 metalloid 15 5
+52 Te Tellurium 127.60 metalloid 16 5
+53 I Iodine 126.90 halogen 17 5
+54 Xe Xenon 131.29 noble 18 5
+55 Cs Caesium 132.91 alkali 1 6
+56 Ba Barium 137.33 alkaline 2 6
+57 La Lanthanum 138.91 lanthanide 0 6
+58 Ce Cerium 140.12 lanthanide 0 6
+59 Pr Praseodymium 140.91 lanthanide 0 6
+60 Nd Neodymium 144.24 lanthanide 0 6
+61 Pm Promethium 145 lanthanide 0 6
+62 Sm Samarium 150.36 lanthanide 0 6
+63 Eu Europium 151.96 lanthanide 0 6
+64 Gd Gadolinium 157.25 lanthanide 0 6
+65 Tb Terbium 158.93 lanthanide 0 6
+66 Dy Dysprosium 162.50 lanthanide 0 6
+67 Ho Holmium 164.93 lanthanide 0 6
+68 Er Erbium 166.26 lanthanide 0 6
+69 Tm Thulium 168.93 lanthanide 0 6
+70 Yb Ytterbium 173.05 lanthanide 0 6
+71 Lu Lutetium 174.97 lanthanide 0 6
+72 Hf Hafnium 178.49 transition 4 6
+73 Ta Tantalum 180.95 transition 5 6
+74 W Tungsten 183.84 transition 6 6
+75 Re Rhenium 186.21 transition 7 6
+76 Os Osmium 190.23 transition 8 6
+77 Ir Iridium 192.22 transition 9 6
+78 Pt Platinum 195.08 transition 10 6
+79 Au Gold 196.97 transition 11 6
+80 Hg Mercury 200.59 transition 12 6
+81 Tl Thallium 204.38 post 13 6
+82 Pb Lead 207.2 post 14 6
+83 Bi Bismuth 208.98 post 15 6
+84 Po Polonium 209 post 16 6
+85 At Astatine 210 halogen 17 6
+86 Rn Radon 222 noble 18 6
+87 Fr Francium 223 alkali 1 7
+88 Ra Radium 226 alkaline 2 7
+89 Ac Actinium 227 actinide 0 7
+90 Th Thorium 232.04 actinide 0 7
+91 Pa Protactinium 231.04 actinide 0 7
+92 U Uranium 238.03 actinide 0 7
+93 Np Neptunium 237 actinide 0 7
+94 Pu Plutonium 244 actinide 0 7
+95 Am Americium 243 actinide 0 7
+96 Cm Curium 247 actinide 0 7
+97 Bk Berkelium 247 actinide 0 7
+98 Cf Californium 251 actinide 0 7
+99 Es Einsteinium 252 actinide 0 7
+100 Fm Fermium 257 actinide 0 7
+101 Md Mendelevium 258 actinide 0 7
+102 No Nobelium 259 actinide 0 7
+103 Lr Lawrencium 266 actinide 0 7
+104 Rf Rutherfordium 267 transition 4 7
+105 Db Dubnium 268 transition 5 7
+106 Sg Seaborgium 269 transition 6 7
+107 Bh Bohrium 270 transition 7 7
+108 Hs Hassium 277 transition 8 7
+109 Mt Meitnerium 278 transition 9 7
+110 Ds Darmstadtium 281 transition 10 7
+111 Rg Roentgenium 282 transition 11 7
+112 Cn Copernicium 285 transition 12 7
+113 Nh Nihonium 286 unknown 13 7
+114 Fl Flerovium 289 unknown 14 7
+115 Mc Moscovium 290 unknown 15 7
+116 Lv Livermorium 293 unknown 16 7
+117 Ts Tennessine 294 unknown 17 7
+118 Og Oganesson 294 unknown 18 7
+`;
+const ELEMENTS = RAW.trim().split("\n").map(line => {
+  const [z, symbol, name, mass, category, group, period] = line.trim().split(/\s+/);
+  const el = { z:+z, symbol, name, mass:+mass, category, group:+group, period:+period };
+  /* Display position: f-block sits in two rows under the main table. */
+  if (el.category === "lanthanide") { el.x = 3 + (el.z - 57); el.y = 9; }
+  else if (el.category === "actinide") { el.x = 3 + (el.z - 89); el.y = 10; }
+  else { el.x = el.group; el.y = el.period; }
+  return el;
+});
+const BY_SYMBOL = {}; ELEMENTS.forEach(e => BY_SYMBOL[e.symbol] = e);
+const BY_NUMBER = {}; ELEMENTS.forEach(e => BY_NUMBER[e.z] = e);
+
+function blockOf(el) {
+  if (el.category === "lanthanide" || el.category === "actinide") return "f";
+  if (el.z === 2 || el.group <= 2) return "s";
+  if (el.group >= 13) return "p";
+  return "d";
+}
+function approxNeutrons(el) { return Math.max(0, Math.round(el.mass) - el.z); }
+function valenceHint(el) {
+  if (el.z === 2) return "2 electrons, full outer shell — that is why it does not react.";
+  if (el.group === 1) return "1 outer electron, which it gives away very easily.";
+  if (el.group === 2) return "2 outer electrons, given away easily.";
+  if (el.group >= 13 && el.group <= 17) return (el.group - 10) + " outer electrons.";
+  if (el.group === 18) return "Full outer shell — very unreactive.";
+  return "Outer electrons sit in d/f orbitals — the reason these metals form colourful compounds.";
+}
+function searchElements(query, category) {
+  const q = String(query || "").trim().toLowerCase();
+  return ELEMENTS.filter(el => {
+    if (category && category !== "all" && el.category !== category) return false;
+    if (!q) return true;
+    return el.name.toLowerCase().includes(q)
+        || el.symbol.toLowerCase() === q
+        || String(el.z) === q;
+  });
+}
+/* ---- formula parser -------------------------------------------------
+   Supports: element symbols, counts, nested () and [] groups,
+   hydrate parts joined by · • or . with a leading coefficient,
+   and a leading coefficient for the whole formula (2H2O).        */
+function parseFormula(input) {
+  const src = String(input || "").trim().replace(/\s+/g, "");
+  if (!src) throw new Error("Type a formula first — for example H2O.");
+  const parts = src.split(/[·•.]/);
+  const total = {};
+  for (const part of parts) {
+    if (!part) throw new Error("There is an empty part around the · — check the formula.");
+    let i = 0;
+    const readNumber = () => {
+      let n = "";
+      while (i < part.length && /[0-9]/.test(part[i])) n += part[i++];
+      return n === "" ? null : parseInt(n, 10);
+    };
+    const _c = readNumber(); const coefficient = _c === null ? 1 : _c;
+    if (coefficient <= 0) throw new Error("Coefficients must be 1 or more.");
+    const parseGroup = (closer) => {
+      const counts = {};
+      let sawAny = false;
+      while (i < part.length) {
+        const ch = part[i];
+        if (closer && ch === closer) { i++; return counts; }
+        if (ch === "(" || ch === "[") {
+          i++;
+          const inner = parseGroup(ch === "(" ? ")" : "]");
+          const _m = readNumber(); const mult = _m === null ? 1 : _m;
+          if (mult <= 0) throw new Error("The number after a bracket must be 1 or more.");
+          for (const sym in inner) counts[sym] = (counts[sym] || 0) + inner[sym] * mult;
+          sawAny = true;
+        } else if (/[A-Z]/.test(ch)) {
+          let sym = ch; i++;
+          if (i < part.length && /[a-z]/.test(part[i])) sym += part[i++];
+          if (!BY_SYMBOL[sym]) throw new Error("“" + sym + "” is not an element symbol. Symbols start with a capital letter, like Fe for iron.");
+          const _n = readNumber(); const n = _n === null ? 1 : _n;
+          if (n <= 0) throw new Error("Atom counts must be 1 or more.");
+          counts[sym] = (counts[sym] || 0) + n;
+          sawAny = true;
+        } else if (ch === ")" || ch === "]") {
+          throw new Error("There is a closing bracket without an opening one.");
+        } else if (/[a-z]/.test(ch)) {
+          throw new Error("Element symbols start with a capital letter — write Fe, not fe.");
+        } else {
+          throw new Error("I do not understand the character “" + ch + "” in a formula.");
+        }
+      }
+      if (closer) throw new Error("A bracket is not closed — add the missing " + closer + ".");
+      if (!sawAny) throw new Error("That part of the formula is empty.");
+      return counts;
+    };
+    const counts = parseGroup(null);
+    for (const sym in counts) total[sym] = (total[sym] || 0) + counts[sym] * coefficient;
+  }
+  return total;
+}
+function molarMass(input) {
+  const counts = parseFormula(input);
+  const rows = Object.keys(counts).map(sym => {
+    const el = BY_SYMBOL[sym];
+    return { symbol: sym, name: el.name, count: counts[sym], each: el.mass,
+             subtotal: counts[sym] * el.mass };
+  }).sort((a, b) => b.subtotal - a.subtotal);
+  const total = rows.reduce((s, r) => s + r.subtotal, 0);
+  rows.forEach(r => r.percent = total ? (r.subtotal / total) * 100 : 0);
+  const atoms = rows.reduce((s, r) => s + r.count, 0);
+  return { total, rows, atoms, elements: rows.length };
+}
+const SUB = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉" };
+function prettyFormula(input) {
+  return String(input || "").trim()
+    .replace(/([A-Za-z)\]])(\d+)/g, (m, a, n) => a + n.split("").map(d => SUB[d]).join(""));
+}
+function compareElements(a, b) {
+  const heavier = a.mass === b.mass ? null : (a.mass > b.mass ? a : b);
+  return { heavier, difference: Math.abs(a.mass - b.mass),
+           ratio: Math.max(a.mass, b.mass) / Math.min(a.mass, b.mass) };
+}
+/* ---- quiz (seeded, so tests are reproducible) ---- */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function quizQuestion(seed, mode) {
+  const rnd = mulberry32(seed);
+  const pick = () => ELEMENTS[Math.floor(rnd() * ELEMENTS.length)];
+  const answer = pick();
+  const choices = [answer];
+  while (choices.length < 4) {
+    const c = pick();
+    if (!choices.includes(c)) choices.push(c);
+  }
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  let question, label;
+  if (mode === "name-symbol") { question = "What is the symbol for " + answer.name + "?"; label = e => e.symbol; }
+  else if (mode === "number-symbol") { question = "Element number " + answer.z + " has which symbol?"; label = e => e.symbol; }
+  else { question = "The symbol " + answer.symbol + " stands for which element?"; label = e => e.name; }
+  return { question, answer, choices: choices.map(e => ({ element: e, text: label(e), correct: e === answer })) };
+}
+const LabCore = { ELEMENTS, CATEGORIES, BY_SYMBOL, BY_NUMBER, blockOf, approxNeutrons,
+  valenceHint, searchElements, parseFormula, molarMass, prettyFormula,
+  compareElements, quizQuestion };
+</script>
+
+<script>
+"use strict";
+const C = LabCore;
+const $ = id => document.getElementById(id);
+let selected = C.BY_SYMBOL.Fe;
+let activeCat = "all";
+
+/* ---- build table ---- */
+const table = $("ptable");
+for (const el of C.ELEMENTS) {
+  const b = document.createElement("button");
+  b.className = "el cat-" + el.category;
+  b.style.gridColumn = el.x; b.style.gridRow = el.y;
+  b.dataset.z = el.z;
+  b.title = el.z + " · " + el.name + " · " + el.mass;
+  b.innerHTML = '<span class="z">' + el.z + '</span><span class="sym">' + el.symbol +
+                '</span><span class="nm">' + el.name + "</span>";
+  b.addEventListener("click", () => select(el, true));
+  table.appendChild(b);
+}
+for (const [x, y, label] of [[3, 6, "57–71"], [3, 7, "89–103"]]) {
+  const d = document.createElement("div");
+  d.className = "placeholder"; d.style.gridColumn = x; d.style.gridRow = y;
+  d.textContent = label; table.appendChild(d);
+}
+
+/* ---- filter chips + legend ---- */
+const chips = $("chips");
+const chipDefs = [["all", "All 118"]].concat(Object.entries(C.CATEGORIES).map(([k, v]) => [k, v.label]));
+for (const [key, label] of chipDefs) {
+  const b = document.createElement("button");
+  b.className = "chip" + (key === "all" ? " on" : "");
+  b.textContent = label; b.dataset.cat = key;
+  b.addEventListener("click", () => {
+    activeCat = key;
+    chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+    applyFilter();
+  });
+  chips.appendChild(b);
+}
+$("legend").innerHTML = Object.entries(C.CATEGORIES)
+  .map(([k, v]) => '<span><i class="cat-' + k + '"></i>' + v.label + "</span>").join("");
+
+function applyFilter() {
+  const hits = new Set(C.searchElements($("search").value, activeCat).map(e => e.z));
+  table.querySelectorAll(".el").forEach(b =>
+    b.classList.toggle("dim", !hits.has(+b.dataset.z)));
+  $("count").textContent = hits.size === 118 ? "Showing all 118 elements"
+    : "Showing " + hits.size + " of 118 elements";
+}
+$("search").addEventListener("input", applyFilter);
+
+/* ---- detail panel ---- */
+function select(el, scroll) {
+  selected = el;
+  table.querySelectorAll(".el").forEach(b =>
+    b.classList.toggle("sel", +b.dataset.z === el.z));
+  const cat = C.CATEGORIES[el.category];
+  $("detail").innerHTML =
+    '<div class="detail-head"><div class="big-sym">' + el.symbol + "</div><div>" +
+    "<h3>" + el.name + '</h3><div class="cat">' + cat.label + " · element " + el.z + " of 118</div></div></div>" +
+    '<div class="kv">' +
+    "<div><b>" + el.z + "</b><span>protons (= atomic number)</span></div>" +
+    "<div><b>" + el.z + "</b><span>electrons in a neutral atom</span></div>" +
+    "<div><b>≈ " + C.approxNeutrons(el) + "</b><span>neutrons (typical isotope)</span></div>" +
+    "<div><b>" + el.mass + "</b><span>atomic mass (u)</span></div>" +
+    "<div><b>" + (el.group || "f-block") + "</b><span>group (column)</span></div>" +
+    "<div><b>" + el.period + "</b><span>period (row)</span></div>" +
+    "<div><b>" + C.blockOf(el) + "-block</b><span>electron block</span></div>" +
+    "</div>" +
+    '<p class="plain"><strong>' + cat.label + ":</strong> " + cat.plain + "</p>" +
+    '<p class="plain"><strong>Outer electrons:</strong> ' + C.valenceHint(el) + "</p>";
+  if (scroll && window.innerWidth < 860)
+    $("detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---- calculator ---- */
+function calculate() {
+  const input = $("formula").value;
+  const box = $("calc-result");
+  try {
+    const r = C.molarMass(input);
+    box.innerHTML =
+      '<div class="total">' + C.prettyFormula(input) + " = " + r.total.toFixed(3) +
+      " <small>g/mol · " + r.atoms + " atoms · " + r.elements + " elements</small></div>" +
+      "<table><thead><tr><th>Element</th><th>Atoms</th><th>Each (u)</th><th>Subtotal</th><th>Share</th></tr></thead><tbody>" +
+      r.rows.map(row =>
+        "<tr><td><strong>" + row.symbol + "</strong> " + row.name + "</td><td>" + row.count +
+        "</td><td>" + row.each + "</td><td>" + row.subtotal.toFixed(3) + "</td><td>" +
+        row.percent.toFixed(1) + '%<div class="bar"><i style="width:' + row.percent.toFixed(1) + '%"></i></div></td></tr>'
+      ).join("") + "</tbody></table>";
+  } catch (err) {
+    box.innerHTML = '<p class="err">' + err.message + "</p>";
+  }
+}
+$("calc").addEventListener("click", calculate);
+$("formula").addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+document.querySelectorAll(".ex").forEach(b => b.addEventListener("click", () => {
+  $("formula").value = b.dataset.f; calculate();
+}));
+
+/* ---- quiz ---- */
+let quizMode = "symbol-name", asked = 0, correct = 0, streak = 0, current = null;
+function newQuestion() {
+  current = C.quizQuestion(Date.now() % 2147483647 + asked * 7919, quizMode);
+  $("quiz-q").textContent = current.question;
+  $("quiz-feedback").textContent = "";
+  $("quiz-next").style.display = "none";
+  $("score").innerHTML = "Score <b>" + correct + " / " + asked + "</b> · streak <b>" + streak + "</b>";
+  const box = $("quiz-opts"); box.innerHTML = "";
+  for (const choice of current.choices) {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = choice.text;
+    b.addEventListener("click", () => {
+      asked++;
+      const ok = choice.correct;
+      if (ok) { correct++; streak++; } else streak = 0;
+      box.querySelectorAll(".opt").forEach((o, i) => {
+        o.disabled = true;
+        if (current.choices[i].correct) o.classList.add("right");
+        else if (o === b) o.classList.add("wrong");
+      });
+      const a = current.answer;
+      $("quiz-feedback").innerHTML = (ok ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") +
+        a.symbol + " is " + a.name + ", element " + a.z + " (" +
+        C.CATEGORIES[a.category].label.toLowerCase() + ", mass " + a.mass + ").";
+      $("score").innerHTML = "Score <b>" + correct + " / " + asked + "</b> · streak <b>" + streak + "</b>";
+      $("quiz-next").style.display = "";
+      select(a, false);
+    });
+    box.appendChild(b);
+  }
+}
+$("quiz-next").addEventListener("click", newQuestion);
+$("quiz-modes").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+  quizMode = b.dataset.mode;
+  $("quiz-modes").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  newQuestion();
+}));
+
+/* ---- start ---- */
+applyFilter();
+select(selected, false);
+calculate();
+newQuestion();
+</script>
+</body>
+</html>
